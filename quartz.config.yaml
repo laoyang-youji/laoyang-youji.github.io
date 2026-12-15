@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=./quartz/plugins/quartz-plugins.schema.json
+# 老杨游记 站点配置 —— 只写与 quartz.config.default.yaml 不同的部分
+# 「山海地理志」外观：配色在下面的 theme.colors，细节样式在 quartz/styles/custom.scss，
+# 首页地图、书架、字号按钮、灯箱等组件在 shanhai/ 文件夹，由 quartz.ts 接入布局。
+extends: default
+configuration:
+  pageTitle: 老杨游记
+  pageTitleSuffix: " · 老杨游记"
+  locale: zh-CN
+  # 正式线上地址（不要带 https://）
+  baseUrl: laoyang-youji.github.io
+  analytics: null
+  links:
+    # 一个“程”的页面里可能有上百张照片，滚动到才加载
+    lazyLoad: true
+  ignorePatterns:
+    - private
+    - templates
+    - .obsidian
+  theme:
+    # Quartz 自己不加载字体（Google Fonts 国内打不开）。
+    # 思源宋体由 shanhai/components/Toolbar.tsx 从国内镜像 fonts.loli.net 异步加载，
+    # 加载不到时用本机宋体，不会卡住页面。完整的字体栈写在 custom.scss 的 --sh-serif。
+    fontOrigin: local
+    cdnCaching: false
+    typography:
+      header: Noto Serif SC
+      body: Noto Serif SC
+      code: Menlo
+    colors:
+      # 山海地理志 · 浅色（默认）：暖日光白 + 山海青绿 + 落日橘红
+      lightMode:
+        light: "#FAF8F3" # 页面底色 · 暖日光白
+        lightgray: "#E6E1D5" # 边框
+        gray: "#7F8985" # 弱文字
+        darkgray: "#252B2A" # 正文
+        dark: "#1E2524" # 标题
+        secondary: "#2A6F68" # 链接 · 山海青绿
+        tertiary: "#D96B43" # 悬停 / 强调 · 落日橘红
+        highlight: rgba(42, 111, 104, 0.08)
+        textHighlight: "#F6D9A688"
+      # 暗色：深青灰底 + 柔和青绿 / 暖橘
+      darkMode:
+        light: "#151C1B"
+        lightgray: "#2C3836"
+        gray: "#8A9793"
+        darkgray: "#DBE2DF"
+        dark: "#ECF0EE"
+        secondary: "#6FB7AC"
+        tertiary: "#E8936D"
+        highlight: rgba(111, 183, 172, 0.12)
+        textHighlight: "#B3AA0288"
+plugins:
+  # 游记里没有公式，关掉以免 $ 符号被当成公式
+  - source: "@quartz-community/latex"
+    enabled: false
+  # 社交分享图生成需要在构建时联网下载字体，先关掉
+  - source: "@quartz-community/og-image"
+    enabled: false
+  # 域名确定后再打开（会根据 baseUrl 生成 CNAME 文件）
+  - source: "@quartz-community/cname"
+    enabled: false
+  # 游记之间没有双链，关系图和反向链接意义不大
+  - source: "@quartz-community/graph"
+    enabled: false
+  - source: "@quartz-community/backlinks"
+    enabled: false
+  - source: "@quartz-community/explorer"
+    options:
+      title: 游记目录
+      folderClickBehavior: link
+      folderDefaultState: collapsed
+      # 年份文件夹 2026 → 2016 倒序（最新在上），同一年内按文件名 01-、02-… 即“程”的先后。
+      # 倒序需要一个 JS 排序函数，写在 shanhai/index.ts（explorerSort），由 quartz.ts 传给本插件；
+      # 下面这行是它不可用时的后备（正序）。
+      sort:
+        - folder
+        - name
+  # 不在页面顶部显示 description/tags 属性表
+  - source: "@quartz-community/note-properties"
+    enabled: false
+  - source: "@quartz-community/breadcrumbs"
+    options:
+      rootName: 首页
+      spacerSymbol: "/"
+  - source: "@quartz-community/footer"
+    options:
+      links:
+        GitHub: null
+        Discord Community: null
+  - source: "@quartz-community/created-modified-date"
+    options:
+      defaultDateType: created
+      priority:
+        - frontmatter
+        - filesystem
